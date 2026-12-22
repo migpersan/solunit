@@ -1755,25 +1755,8 @@ textarea {
   }
 }
 
-/* Desde 720px caben la marca, las cuatro secciones y el «Hablemos» corto.
-   El menú repetiría esos enlaces: se esconde y el botón largo sigue
-   sin entrar (a 768px roza el borde). Desde 800px sí cabe
-   «Hablemos de tu proyecto» y sustituye al corto. El hero y el cuerpo
-   siguen en una columna hasta 980px. */
-@media (min-width: 720px) {
-  .nav-links {
-    display: inline-flex;
-  }
-
-  .menu-toggle,
-  .nav-scrim,
-  .mobile-nav,
-  .mobile-nav.is-open {
-    display: none;
-  }
-}
-
-@media (min-width: 800px) {
+/* Las seis secciones y el botón largo necesitan más espacio. */
+@media (min-width: 1100px) {
   .nav-links,
   .btn.nav-cta {
     display: inline-flex;
@@ -2038,7 +2021,328 @@ textarea {
 /* En papel no hay fondo oscuro: el navegador lo omite y el texto claro
    desaparece. El aviso y la privacidad tienen que poder archivarse.
    La pantalla no cambia. El hero cerrado sigue con las mismas palabras. */
+@media screen {
+  .site-header, .site-header.is-scrolled { background: #030609; }
+  .btn { border-radius: 0; }
+  .landing {
+    --ink: #030609;
+    --line: #ffffff38;
+    background: var(--ink);
+    color: white;
+    font: 16px/1.55 Manrope, Arial, sans-serif;
+    h1,h2,h3,p,dd,ul { margin: 0; }
+    .btn { border-radius: 0; box-shadow: none; }
+    .btn-secondary { background: transparent; color: white; }
+    .btn-primary { background: var(--cyan); }
+    summary:hover { color: var(--cyan); }
+    :focus-visible { outline: 3px solid #ec9a42; outline-offset: 3px; }
+    .landing-site-shell {
+      width: min(88%,1500px);
+      margin: auto;
+    }
+    .btn {
+      display: inline-flex;
+      justify-content: space-between;
+      gap: 22px;
+      font-size: 15px;
+      font-weight: 700;
+      min-height: 54px;
+      padding: 0 22px;
+      border: 0;
+    }
+
+    .btn:after {
+      content: '↗';
+      font: 24px Arial;
+    }
+
+    .btn-primary {
+      background: var(--cyan);
+      color: var(--ink);
+    }
+
+    .btn-primary:hover {
+      background: white;
+      color: black;
+    }
+    .btn-secondary:after {
+      content: '↓';
+      color: var(--cyan);
+    }
+
+    .landing-hero {
+      position: relative;
+      isolation: isolate;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .landing-hero-grid {
+      width: min(88%,1500px);
+      margin: auto;
+      min-height: min(850px,calc(100svh - var(--header)));
+      display: grid;
+      align-items: center;
+      padding: 7vw 0;
+    }
+
+    .landing-hero-visual {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      height: 100%;
+      width: 57%;
+      object-fit: cover;
+      object-position: top center;
+      z-index: -1;
+      mask-image: linear-gradient(90deg,transparent 12%,#0002 39%,#000 65%);
+    }
+
+    .landing-hero-brand,.landing-eyebrow,.sector {
+      font-size: 12px;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .landing-hero-brand,.sector {
+      color: var(--cyan);
+    }
+
+    .landing-hero-brand:before,.landing-eyebrow:before {
+      content: '';
+      display: inline-block;
+      width: 42px;
+      height: 2px;
+      background: currentColor;
+      vertical-align: middle;
+      margin-right: 14px;
+    }
+
+    .landing-name {
+      display: none;
+    }
+
+    h1,h2,h3 {
+      letter-spacing: -.055em;
+      line-height: 1.04;
+      text-wrap: balance;
+    }
+
+    h1 {
+      font-size: clamp(54px,5.75vw,108px);
+      max-width: 13em;
+      margin: .36em 0;
+      line-height: 1.01;
+    }
+
+    h1 span {
+      color: var(--cyan);
+    }
+
+    .landing-support {
+      font-size: clamp(17px,1.26vw,22px);
+      max-width: 32em;
+      color: #d4dce0;
+    }
+
+    .landing-hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 36px;
+    }
+
+    .landing-section {
+      padding: clamp(70px,8vw,150px) 0;
+      border-top: 1px solid var(--line);
+    }
+
+    #servicios,#proyectos,#tecnologias {
+      background: #f5f7f8;
+      color: var(--ink);
+      --line: #03060940;
+    }
+
+    h2 {
+      font-size: clamp(40px,4.7vw,85px);
+      margin: .42em 0;
+      max-width: 18em;
+    }
+
+    h3,summary {
+      font-size: clamp(24px,2.1vw,38px);
+      font-weight: 600;
+      letter-spacing: -.04em;
+    }
+
+    .landing-section-heading>p:last-child,.tech-intro {
+      max-width: 37em;
+      font-size: 19px;
+    }
+
+    .landing-services-list,.reasons-grid,.projects-grid,.tech-groups,.landing-method-list {
+      margin-top: 4vw;
+    }
+
+    .landing-services-list {
+      counter-reset: service;
+    }
+
+    .landing-service-row {
+      display: grid;
+      grid-template-columns: 8% 49% 1fr;
+      align-items: center;
+      padding: 32px 0;
+      border-top: 1px solid var(--line);
+      gap: 10px;
+    }
+
+    .landing-service-row:before {
+      counter-increment: service;
+      content: counter(service,decimal-leading-zero);
+      font: 16px monospace;
+    }
+
+    .reasons-grid,.projects-grid,.tech-groups {
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(min(100%,260px),1fr));
+      gap: 36px;
+    }
+
+    .reason,.project,.tech-group,details {
+      border-top: 1px solid var(--line);
+      padding-top: 22px;
+    }
+
+    .reason h3,.project h3,.tech-group h3 {
+      margin-bottom: 20px;
+    }
+
+    .reason h3,.landing-eyebrow,summary span {
+      color: var(--cyan);
+    }
+
+    #servicios .landing-eyebrow,#proyectos .landing-eyebrow,#tecnologias .landing-eyebrow,.sector {
+      color: #056384;
+    }
+
+    .sector {
+      margin-bottom: 18px;
+    }
+
+    dt {
+      margin-top: 20px;
+      font-weight: bold;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    details {
+      padding: 24px 0;
+    }
+
+    summary {
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      list-style: none;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary span {
+      width: 12%;
+      font: 16px monospace;
+    }
+
+    summary:after {
+      content: '+';
+      margin-left: auto;
+      color: var(--cyan);
+    }
+
+    details[open] summary:after {
+      content: '−';
+    }
+
+    details p {
+      margin: 12px 0 0 12%;
+      color: #cad7dd;
+      font-size: 19px;
+    }
+    @media(max-width:1100px){
+    .landing-hero-visual {
+      mask-image: linear-gradient(90deg,transparent 25%,#0002 54%,#000 90%);
+    }
+
+    }
+
+    @media(max-width:760px){
+    .landing-hero-grid {
+      padding: 50px 0 47vw;
+      min-height: auto;
+    }
+
+    .landing-hero-brand {
+      font-size: 10px;
+      letter-spacing: .1em;
+    }
+
+    h1 {
+      font-size: clamp(36px,10.2vw,68px);
+      margin: 24px 0;
+    }
+
+    .landing-support {
+      font-size: 16px;
+    }
+
+    .landing-hero-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 24px;
+      gap: 0;
+    }
+
+    .btn-secondary {
+      padding-left: 0;
+      margin-right: 12px;
+    }
+
+    .landing-hero-actions {
+      display: flex;
+      align-items: center;
+      column-gap: 24px;
+    }
+
+    .landing-hero-visual {
+      width: 100%;
+      height: 62vw;
+      mask-image: linear-gradient(155deg,transparent 19%,black 55%);
+      object-position: top right;
+    }
+
+    .landing-service-row, .reasons-grid {
+      grid-template-columns: 1fr;
+    }
+    .landing-services-list,.reasons-grid,.projects-grid,.tech-groups,.landing-method-list {
+      margin-top: 40px;
+    }
+
+    }
+  }
+}
 @media print {
+  .landing-hero-visual { display: none; }
+  .landing details::details-content { content-visibility: visible; }
+
   :root {
     --bg: #fff;
     --bg-elevated: #fff;

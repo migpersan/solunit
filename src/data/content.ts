@@ -4,6 +4,7 @@ export const brand = {
 } as const
 
 export const hero = {
+  accent: 'llegar más lejos.',
   title: 'Tecnología a medida para empresas que quieren llegar más lejos.',
   support:
     'Diseñamos, desarrollamos y evolucionamos software, plataformas digitales y aplicaciones que resuelven desafíos reales e impulsan el crecimiento de tu negocio.',
@@ -43,6 +44,84 @@ export const services = [
 export function serviceDomId(index: number) {
   return `servicio-${index + 1}`
 }
+
+export const reasons = [
+  {
+    title: 'Solidez',
+    description:
+      'Procesos claros, documentación, seguridad y compromiso de mantenimiento.',
+  },
+  {
+    title: 'Ingeniería de verdad',
+    description:
+      'Arquitectura y calidad pensadas para aguantar el uso real, no demos de escaparate.',
+  },
+  {
+    title: 'Innovación aplicada',
+    description:
+      'IA y automatización cuando mejoran el resultado; nunca como adorno.',
+  },
+  {
+    title: 'Hecha para crecer',
+    description:
+      'Empezamos donde estás hoy y diseñamos para lo que vendrá mañana.',
+  },
+] as const
+
+/** Placeholders — sustituir mañana con casos reales y métricas verificables */
+export const projects = [
+  {
+    name: 'Plataforma de acompañamiento',
+    sector: 'Servicios / marketplace',
+    challenge: 'Digitalizar la relación entre clientes y profesionales con reservas y pagos.',
+    built: 'Aplicación web completa con perfiles, reservas, mensajería y cobros.',
+    result: 'Operativa centralizada y experiencia lista para escalar.',
+  },
+  {
+    name: 'Portal para autónomos',
+    sector: 'Productividad empresarial',
+    challenge: 'Unificar trámites, visibilidad y herramientas en un solo entorno digital.',
+    built: 'Producto web orientado a usuarios reales, con flujos claros y backend sólido.',
+    result: 'Base tecnológica preparada para crecer por módulos.',
+  },
+  {
+    name: 'App de campo y captura',
+    sector: 'Operaciones',
+    challenge: 'Sustituir procesos manuales por una herramienta usable en el día a día.',
+    built: 'Aplicación enfocada en velocidad de uso, datos fiables y despliegue práctico.',
+    result: 'Menos fricción operativa y mejor trazabilidad.',
+  },
+  {
+    name: 'Comercio y recambios',
+    sector: 'Retail / industrial',
+    challenge: 'Dar a la empresa una presencia digital alineada con su catálogo y ventas.',
+    built: 'Web y experiencia de producto orientada a conversión y mantenimiento sencillo.',
+    result: 'Canal digital profesional y evolucionable.',
+  },
+] as const
+
+export const technologies = {
+  intro:
+    'Seleccionamos las tecnologías según las necesidades del producto y del equipo que va a mantenerlo.',
+  groups: [
+    {
+      title: 'Web',
+      items: ['React', 'TypeScript', 'Vite', 'Next.js'],
+    },
+    {
+      title: 'Apps',
+      items: ['Capacitor', 'Android', 'PWA'],
+    },
+    {
+      title: 'Backend y APIs',
+      items: ['Node.js', 'Drupal', 'REST', 'Integraciones'],
+    },
+    {
+      title: 'Datos e IA aplicada',
+      items: ['Automatización', 'Modelos de IA', 'Flujos de negocio'],
+    },
+  ],
+} as const
 
 export const method = [
   {
@@ -160,7 +239,9 @@ export const contact = {
 
 export const nav = [
   { label: 'Servicios', href: '#servicios' },
+  { label: 'Proyectos', href: '#proyectos' },
   { label: 'Método', href: '#metodo' },
+  { label: 'Especialidades', href: '#tecnologias' },
   { label: 'Ejemplo', href: '#laboratorio' },
   { label: 'Contacto', href: '#contacto' },
 ] as const

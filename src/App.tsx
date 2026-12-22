@@ -5,6 +5,9 @@ import {
   contact,
   hero,
   lab,
+  reasons,
+  projects,
+  technologies,
   method,
   nav,
   serviceDomId,
@@ -259,7 +262,7 @@ function Header({ home }: { home: boolean }) {
     const onResize = () => {
       // Desde 720px el botón del menú ya no está: las secciones
       // están en la cabecera. Si se queda abierto, la página sigue inerte.
-      if (window.matchMedia('(min-width: 720px)').matches) setOpen(false)
+      if (window.matchMedia('(min-width: 1100px)').matches) setOpen(false)
     }
 
     window.addEventListener('keydown', onKey)
@@ -389,18 +392,18 @@ function Header({ home }: { home: boolean }) {
 
 function Hero() {
   return (
-    <section className="hero site-shell" id="top" aria-labelledby="hero-title" tabIndex={-1}>
-      <div className="hero-grid">
-        <div className="hero-copy">
-          <p className="hero-brand">
-            <span className="name">{brand.name}</span>
+    <section className="landing-hero" id="top" aria-labelledby="hero-title" tabIndex={-1}>
+      <div className="landing-hero-grid">
+        <div className="landing-hero-copy">
+          <p className="landing-hero-brand">
+            <span className="landing-name">{brand.name}</span>
             <span className="tagline">{brand.tagline}</span>
           </p>
           <h1 id="hero-title" tabIndex={-1}>
-            {hero.title}
+            {hero.title.slice(0, -hero.accent.length)}<span>{hero.accent}</span>
           </h1>
-          <p className="support">{hero.support}</p>
-          <div className="hero-actions">
+          <p className="landing-support">{hero.support}</p>
+          <div className="landing-hero-actions">
             <a
               className="btn btn-primary"
               href={hero.primaryCta.href}
@@ -418,8 +421,143 @@ function Hero() {
           </div>
         </div>
 
-        <div className="hero-visual" aria-hidden="true">
-          <Mark />
+        <img className="landing-hero-visual" src="/fachada.svg" alt="" width={840} height={900} fetchPriority="high" />
+      </div>
+    </section>
+  )
+}
+
+function Services() {
+  return (
+    <section className="landing-section" id="servicios" aria-labelledby="services-title">
+      <div className="landing-site-shell">
+        <div className="landing-section-heading">
+          <p className="landing-eyebrow">Servicios</p>
+          <h2 tabIndex={-1} id="services-title">Qué construimos</h2>
+
+        </div>
+
+        <div className="landing-services-list">
+          {services.map((service, index) => (
+            <article id={serviceDomId(index)} className="landing-service-row" key={service.title}>
+              <h3>{service.title}</h3>
+              <p>{service.description}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function Why() {
+  return (
+    <section className="landing-section" id="por-que" aria-labelledby="why-title">
+      <div className="landing-site-shell">
+        <div className="landing-section-heading">
+          <p className="landing-eyebrow">Por qué Solunit</p>
+          <h2 tabIndex={-1} id="why-title">Ingeniería, calidad y visión de crecimiento</h2>
+          <p>
+            Construimos con la seriedad de una empresa de software y la cercanía de
+            un equipo que entiende tu negocio.
+          </p>
+        </div>
+
+        <div className="reasons-grid">
+          {reasons.map((reason) => (
+            <article className="reason" key={reason.title}>
+              <h3>{reason.title}</h3>
+              <p>{reason.description}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function Projects() {
+  return (
+    <section className="landing-section" id="proyectos" aria-labelledby="projects-title">
+      <div className="landing-site-shell">
+        <div className="landing-section-heading">
+          <p className="landing-eyebrow">Proyectos</p>
+          <h2 tabIndex={-1} id="projects-title">Software en uso</h2>
+        </div>
+
+        <div className="projects-grid">
+          {projects.map((project) => (
+            <article className="project" key={project.name}>
+              <p className="sector">{project.sector}</p>
+              <h3>{project.name}</h3>
+              <dl>
+                <div>
+                  <dt>Reto</dt>
+                  <dd>{project.challenge}</dd>
+                </div>
+                <div>
+                  <dt>Qué construimos</dt>
+                  <dd>{project.built}</dd>
+                </div>
+                <div>
+                  <dt>Resultado</dt>
+                  <dd>{project.result}</dd>
+                </div>
+              </dl>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function Method() {
+  return (
+    <section className="landing-section" id="metodo" aria-labelledby="method-title">
+      <div className="landing-site-shell">
+        <div className="landing-section-heading">
+          <p className="landing-eyebrow">Método</p>
+          <h2 tabIndex={-1} id="method-title">Nuestra forma de trabajar</h2>
+          <p>
+            Un proceso claro de extremo a extremo: de entender el problema a
+            evolucionar la solución.
+          </p>
+        </div>
+
+        <div className="landing-method-list">
+          {method.map((item) => (
+            <details className="landing-method-item" key={item.step} name="method" open={item.step === '01'}>
+              <summary><span>{item.step}</span>{item.title}</summary>
+              <p>{item.description}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function Technologies() {
+  return (
+    <section className="landing-section" id="tecnologias" aria-labelledby="tech-title">
+      <div className="landing-site-shell">
+        <div className="landing-section-heading">
+          <p className="landing-eyebrow">Tecnologías</p>
+          <h2 tabIndex={-1} id="tech-title">Especialidades</h2>
+        </div>
+        <p className="tech-intro">{technologies.intro}</p>
+        <div className="tech-groups">
+          {technologies.groups.map((group) => (
+            <div className="tech-group" key={group.title}>
+              <h3>{group.title}</h3>
+              <ul>
+                {group.items.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
       </div>
     </section>
@@ -465,53 +603,6 @@ function Section({
         </div>
       </div>
     </section>
-  )
-}
-
-function Services() {
-  return (
-    <Section
-      id="servicios"
-      titleId="services-title"
-      eyebrow="Servicios"
-      title="Capacidad técnica para resolver y escalar"
-      intro="Lo que podemos construir. Una pieza o el conjunto."
-    >
-      <ul className="services-list">
-        {services.map((service, index) => (
-          <li className="service-row" id={serviceDomId(index)} key={service.title}>
-            <h3 tabIndex={-1}>{service.title}</h3>
-            <p>{service.description}</p>
-          </li>
-        ))}
-      </ul>
-    </Section>
-  )
-}
-
-function Method() {
-  return (
-    <Section
-      id="metodo"
-      titleId="method-title"
-      eyebrow="Método"
-      title="Nuestra forma de trabajar"
-      intro="El orden del trabajo, de la primera conversación al mantenimiento."
-    >
-      <ol className="method-list">
-        {method.map((item) => (
-          <li className="method-item" key={item.step}>
-            <span className="step" aria-hidden="true">
-              {item.step}
-            </span>
-            <div>
-              <h3>{item.title}</h3>
-              <p>{item.description}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
-    </Section>
   )
 }
 
@@ -1147,9 +1238,14 @@ export default function App({ page = 'home' }: { page?: PageId }) {
       <main id="contenido" tabIndex={-1}>
         {page === 'home' ? (
           <>
-            <Hero />
-            <Services />
-            <Method />
+            <div className="landing">
+              <Hero />
+              <Services />
+              <Why />
+              <Projects />
+              <Method />
+              <Technologies />
+            </div>
             <Lab />
             <Contact />
           </>

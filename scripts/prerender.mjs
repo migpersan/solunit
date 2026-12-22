@@ -124,7 +124,7 @@ try {
       )
     }
 
-    // La cabecera, el hero y el pie llevan el símbolo en el HTML.
+    // La cabecera y el pie llevan el símbolo en el HTML.
     // Pedir /mark.svg otra vez retrasa la marca y compite con las fuentes.
     if (appHtml.includes('/mark.svg') || markPaths.some((d) => !appHtml.includes(d))) {
       throw new Error(`La página ${output.id} tiene que dibujar public/mark.svg y no pedirlo.`)
@@ -168,7 +168,7 @@ try {
     }
 
     if (output.id === 'home') {
-      if (!html.includes('id="hero-title"') || !html.includes(heroTitle)) {
+      if (!html.includes('id="hero-title"') || !html.replace(/<\/?span>/g, '').includes(heroTitle)) {
         throw new Error('El prerender no incluye el titular del hero.')
       }
       // La descripción de búsqueda, Open Graph y Twitter tienen que decir el oficio.
