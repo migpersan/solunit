@@ -1,11 +1,22 @@
-import { hero, serviceDomId, services } from './content'
+import { services } from './content'
 import { organizationId, organizationNode, owner, websiteId } from './legal'
 
+export type ServiceId = typeof services[number]['slug']
+
+const serviceMeta = Object.fromEntries(services.map(service => [
+  service.slug,
+  {
+    title: service.heading + ' | Solunit',
+    description: service.summary,
+    canonical: owner.site + 'servicios/' + service.slug,
+  },
+])) as Record<ServiceId, { title: string; description: string; canonical: string }>
+
 export const pageMeta = {
+  ...serviceMeta,
   home: {
-    title: 'Solunit — Soluciones Únicas Tecnológicas',
-    // El título ya lleva la marca. La ficha dice el oficio, con el apoyo cerrado del hero.
-    description: hero.support,
+    title: 'Desarrollo de software a medida y aplicaciones | Solunit',
+    description: 'Desarrollamos software a medida, aplicaciones web y móviles para empresas. Conectamos sistemas, automatizamos procesos y mantenemos aplicaciones existentes.',
     canonical: owner.site,
   },
   'aviso-legal': {
@@ -26,13 +37,14 @@ export type PageId = keyof typeof pageMeta
 
 /** Título visible del documento. La ficha (`title`) añade la marca. */
 export const pageHeading = {
+  ...Object.fromEntries(services.map(service => [service.slug, service.heading])) as Record<ServiceId, string>,
   'aviso-legal': 'Aviso legal',
   privacidad: 'Privacidad',
 } as const satisfies Record<Exclude<PageId, 'home'>, string>
 
 /**
  * Grafo de la página. La organización y el sitio van en todas.
- * Los servicios solo en la home: es donde se leen.
+ * La portada enlaza las fichas de servicio.
  * El aviso y la privacidad añaden la fecha que ya se lee y la ruta hasta esa página.
  * El documento de identidad no entra: está en el texto del aviso legal.
  */
@@ -64,7 +76,21 @@ export function pageJsonLd(page: PageId) {
 
   if (page !== 'home') {
     const crumbId = `${meta.canonical}#ruta`
-    webpage.dateModified = owner.updated
+    const service = services.find(item => item.slug === page)
+    if (service) {
+      const id = meta.canonical + '#servicio'
+      webpage.mainEntity = { '@id': id }
+      graph.push({
+        '@type': 'Service',
+        '@id': id,
+        name: service.heading,
+        description: service.summary,
+        url: meta.canonical,
+        provider: { '@id': organizationId },
+      })
+    } else {
+      webpage.dateModified = owner.updated
+    }
     webpage.breadcrumb = { '@id': crumbId }
     graph.push({
       '@type': 'BreadcrumbList',
@@ -98,7 +124,8 @@ export function pageJsonLd(page: PageId) {
           '@type': 'Service',
           name: service.title,
           description: service.description,
-          url: `${owner.site}#${serviceDomId(index)}`,
+          '@id': serviceMeta[service.slug].canonical + '#servicio',
+          url: serviceMeta[service.slug].canonical,
           provider: { '@id': organizationId },
         },
       })),
@@ -115,5 +142,5 @@ export function pageFromPath(pathname: string): PageId {
   const path = pathname.replace(/\/+$/, '') || '/'
   if (path === '/aviso-legal') return 'aviso-legal'
   if (path === '/privacidad') return 'privacidad'
-  return 'home'
+  return services.find(item => path === '/servicios/' + item.slug)?.slug ?? 'home'
 }

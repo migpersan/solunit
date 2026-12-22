@@ -250,7 +250,7 @@ function Privacidad() {
   )
 }
 
-function Crumb({ page }: { page: Extract<PageId, 'aviso-legal' | 'privacidad'> }) {
+export function Crumb({ page }: { page: Exclude<PageId, 'home'> }) {
   return (
     <nav className="legal-crumb" aria-label="Ruta">
       <ol>

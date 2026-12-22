@@ -14,8 +14,8 @@ import {
   services,
 } from './data/content'
 import { owner } from './data/legal'
-import { pageMeta, type PageId } from './data/pages'
-import LegalPage from './LegalPage'
+import { pageMeta, type PageId, type ServiceId } from './data/pages'
+import LegalPage, { Crumb } from './LegalPage'
 
 // Mismo trazo que public/mark.svg. La 404 lo repite en su HTML:
 // un img no deja que el contraste alto cambie el relleno.
@@ -433,20 +433,47 @@ function Services() {
       <div className="landing-site-shell">
         <div className="landing-section-heading">
           <p className="landing-eyebrow">Servicios</p>
-          <h2 tabIndex={-1} id="services-title">Qué construimos</h2>
+          <h2 tabIndex={-1} id="services-title">Desarrollo de software y aplicaciones para empresas</h2>
 
         </div>
 
         <div className="landing-services-list">
           {services.map((service, index) => (
             <article id={serviceDomId(index)} className="landing-service-row" key={service.title}>
-              <h3>{service.title}</h3>
+              <h3>
+                <a href={`/servicios/${service.slug}`}>{service.title}</a>
+              </h3>
               <p>{service.description}</p>
             </article>
           ))}
         </div>
       </div>
     </section>
+  )
+}
+
+function ServicePage({ page }: { page: ServiceId }) {
+  const service = services.find(item => item.slug === page)!
+  const related = services.find(item => item.slug === service.related)!
+  return (
+    <article className="legal-page site-shell service-page" aria-labelledby="service-title">
+      <div className="legal-wrap">
+        <Crumb page={page} />
+        <h1 id="service-title">{service.heading}</h1>
+        <p className="legal-lead">{service.summary}</p>
+        {service.sections.map(section => (
+          <section className="legal-section" key={section.heading}>
+            <h2>{section.heading}</h2>
+            <p>{section.text}</p>
+          </section>
+        ))}
+        <nav className="service-links" aria-label="Más información">
+          <a href={`/servicios/${related.slug}`}>{related.title}</a>
+          <a href="/#servicios">Todos los servicios</a>
+          <a href="/#contacto">Hablemos de tu proyecto</a>
+        </nav>
+      </div>
+    </article>
   )
 }
 
@@ -496,7 +523,7 @@ function Projects() {
                   <dd>{project.challenge}</dd>
                 </div>
                 <div>
-                  <dt>Qué construimos</dt>
+                  <dt>Desarrollo de software y aplicaciones para empresas</dt>
                   <dd>{project.built}</dd>
                 </div>
                 <div>
@@ -1249,8 +1276,10 @@ export default function App({ page = 'home' }: { page?: PageId }) {
             <Lab />
             <Contact />
           </>
-        ) : (
+        ) : page === 'aviso-legal' || page === 'privacidad' ? (
           <LegalPage page={page} />
+        ) : (
+          <ServicePage page={page} />
         )}
       </main>
       <Footer page={page} />

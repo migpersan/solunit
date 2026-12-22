@@ -8,15 +8,27 @@ import { defineConfig, type Plugin } from 'vite'
 const projectRoot = fileURLToPath(new URL('.', import.meta.url))
 
 function prerenderLanding(): Plugin {
+  let building = false
   let indexFile = path.join(projectRoot, 'dist', 'index.html')
 
   return {
     name: 'solunit-prerender',
-    apply: 'build',
+    // Vercel sirve el index de cada directorio desde la URL sin barra final.
+    configurePreviewServer(server) {
+      server.middlewares.use((req, _res, next) => {
+        const url = new URL(req.url ?? '/', 'http://localhost')
+        if (/^\/(?:servicios\/[a-z-]+|aviso-legal|privacidad)$/.test(url.pathname)) {
+          req.url = url.pathname + '/index.html' + url.search
+        }
+        next()
+      })
+    },
     configResolved(config) {
+      building = config.command === 'build'
       indexFile = path.join(config.build.outDir, 'index.html')
     },
     closeBundle() {
+      if (!building) return
       if (!existsSync(indexFile)) return
 
       const result = spawnSync(

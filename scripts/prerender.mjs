@@ -110,6 +110,10 @@ try {
 
   const outputs = [
     { id: 'home', file: indexFile },
+    ...services.map(({ slug }) => ({
+      id: slug,
+      file: path.join(path.dirname(indexFile), 'servicios', slug, 'index.html'),
+    })),
     { id: 'aviso-legal', file: path.join(path.dirname(indexFile), 'aviso-legal', 'index.html') },
     { id: 'privacidad', file: path.join(path.dirname(indexFile), 'privacidad', 'index.html') },
   ]
@@ -213,6 +217,17 @@ try {
       if (html.includes('data-reveal') || html.includes('reveal-ready')) {
         throw new Error('La home no debe ocultar secciones hasta que entren en pantalla.')
       }
+      for (const service of services) {
+        if (!appHtml.includes(`href="/servicios/${service.slug}"`)) {
+          throw new Error('Falta el enlace al servicio ' + service.slug)
+        }
+      }
+    } else if (services.some(item => item.slug === output.id)) {
+      if (!appHtml.includes(`<h1 id="service-title">${pageHeading[output.id]}</h1>`) ||
+          node('Service')?.url !== meta.canonical || !node('BreadcrumbList') ||
+          !html.includes(`rel="canonical" href="${meta.canonical}"`)) {
+        throw new Error('Ficha de servicio incompleta: ' + output.id)
+      }
     } else {
       if (html.includes('id="hero-title"')) {
         throw new Error(`La página ${output.id} ha prerenderizado la home.`)
@@ -270,6 +285,11 @@ try {
 
   const sitemapFile = path.join(path.dirname(indexFile), 'sitemap.xml')
   const sitemap = await readFile(sitemapFile, 'utf8')
+  for (const { id } of outputs) {
+    if (!sitemap.includes(`<loc>${pageMeta[id].canonical}</loc>`)) {
+      throw new Error('Falta en el sitemap: ' + id)
+    }
+  }
   const dated = [`aviso-legal`, `privacidad`]
   for (const id of dated) {
     const loc = pageMeta[id].canonical
