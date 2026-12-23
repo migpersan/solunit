@@ -159,6 +159,23 @@ export const reasons = [
 ] as const
 
 /** Placeholders — sustituir mañana con casos reales y métricas verificables */
+export const featuredProjects = [
+  {
+    name: 'Escañómetro',
+    image: '/proyectos/escanometro.png',
+    href: 'https://xn--escaometro-w9a.com/',
+    description: '¿Cómo cambia la mayoría si un partido gana un escaño en una provincia? El simulador aplica la fórmula D’Hondt por circunscripción y muestra el reparto en el hemiciclo. Puedes combinar partidos y comprobar si alcanzan los 176 escaños.',
+    action: 'Simular un reparto de escaños',
+  },
+  {
+    name: 'MiniSoldiers',
+    image: '/proyectos/minisoldiers.png',
+    href: 'https://minisoldiers.es/',
+    description: 'Las decisiones se toman antes del combate. El jugador recluta, equipa y da órdenes a su tropa. Después, los soldados luchan por su cuenta. Una interfaz en React se comunica con una API en Drupal para gestionar el ejército de cada jugador.',
+    action: 'Jugar a MiniSoldiers',
+  },
+] as const
+
 export const projects = [
   {
     name: 'Plataforma de acompañamiento',

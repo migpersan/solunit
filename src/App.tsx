@@ -7,6 +7,7 @@ import {
   lab,
   reasons,
   projects,
+  featuredProjects,
   technologies,
   method,
   nav,
@@ -512,28 +513,44 @@ function Projects() {
           <h2 tabIndex={-1} id="projects-title">Software en uso</h2>
         </div>
 
-        <div className="projects-grid">
-          {projects.map((project) => (
-            <article className="project" key={project.name}>
-              <p className="sector">{project.sector}</p>
+        <div className="featured-projects">
+          {featuredProjects.map(project => (
+            <article key={project.name}>
+              <img src={project.image} width={1200} height={630} loading="lazy" alt="" />
               <h3>{project.name}</h3>
-              <dl>
-                <div>
-                  <dt>Reto</dt>
-                  <dd>{project.challenge}</dd>
-                </div>
-                <div>
-                  <dt>Desarrollo de software y aplicaciones para empresas</dt>
-                  <dd>{project.built}</dd>
-                </div>
-                <div>
-                  <dt>Resultado</dt>
-                  <dd>{project.result}</dd>
-                </div>
-              </dl>
+              <p>{project.description}</p>
+              <a href={project.href}>
+                {project.action} <span aria-hidden="true">↗</span>
+              </a>
             </article>
           ))}
         </div>
+
+        <details className="more-projects">
+          <summary>Otros proyectos</summary>
+          <div className="projects-grid">
+            {projects.map((project) => (
+              <article className="project" key={project.name}>
+                <p className="sector">{project.sector}</p>
+                <h3>{project.name}</h3>
+                <dl>
+                  <div>
+                    <dt>Reto</dt>
+                    <dd>{project.challenge}</dd>
+                  </div>
+                  <div>
+                    <dt>Qué construimos</dt>
+                    <dd>{project.built}</dd>
+                  </div>
+                  <div>
+                    <dt>Resultado</dt>
+                    <dd>{project.result}</dd>
+                  </div>
+                </dl>
+              </article>
+            ))}
+          </div>
+        </details>
       </div>
     </section>
   )
