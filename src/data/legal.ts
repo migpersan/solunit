@@ -10,8 +10,8 @@ export const owner = {
   sign: 'Solunit',
   signLong: 'Soluciones Únicas Tecnológicas',
   /** Misma fecha que `updatedLabel`, en forma que puede leer un buscador. */
-  updated: '2026-11-11',
-  updatedLabel: '11 de noviembre de 2026',
+  updated: '2026-12-23',
+  updatedLabel: '23 de diciembre de 2026',
 } as const
 
 export const organizationId = `${owner.site}#organizacion`

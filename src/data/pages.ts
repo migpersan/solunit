@@ -1,22 +1,36 @@
+import { publications, route, type PublicationId } from './editorial'
 import { services } from './content'
 import { organizationId, organizationNode, owner, websiteId } from './legal'
 
-export type ServiceId = typeof services[number]['slug']
+export type ServiceId = (typeof services)[number]['slug']
 
-const serviceMeta = Object.fromEntries(services.map(service => [
-  service.slug,
-  {
-    title: service.heading + ' | Solunit',
-    description: service.summary,
-    canonical: owner.site + 'servicios/' + service.slug,
-  },
-])) as Record<ServiceId, { title: string; description: string; canonical: string }>
+const serviceMeta = Object.fromEntries(
+  services.map((service) => [
+    service.slug,
+    {
+      title: service.heading + ' | Solunit',
+      description: service.summary,
+      canonical: owner.site + 'servicios/' + service.slug,
+    },
+  ]),
+) as Record<ServiceId, { title: string; description: string; canonical: string }>
 
 export const pageMeta = {
   ...serviceMeta,
+  ...(Object.fromEntries(
+    publications.map((p) => [
+      p.slug,
+      {
+        title: p.title + ' | Solunit',
+        description: p.intro,
+        canonical: owner.site.slice(0, -1) + route(p.slug),
+      },
+    ]),
+  ) as Record<PublicationId, { title: string; description: string; canonical: string }>),
   home: {
     title: 'Desarrollo de software a medida y aplicaciones | Solunit',
-    description: 'Desarrollamos software a medida, aplicaciones web y móviles para empresas. Conectamos sistemas, automatizamos procesos y mantenemos aplicaciones existentes.',
+    description:
+      'Desarrollamos software a medida, aplicaciones web y móviles para empresas. Conectamos sistemas, automatizamos procesos y mantenemos aplicaciones existentes.',
     canonical: owner.site,
   },
   'aviso-legal': {
@@ -37,7 +51,14 @@ export type PageId = keyof typeof pageMeta
 
 /** Título visible del documento. La ficha (`title`) añade la marca. */
 export const pageHeading = {
-  ...Object.fromEntries(services.map(service => [service.slug, service.heading])) as Record<ServiceId, string>,
+  ...(Object.fromEntries(publications.map((p) => [p.slug, p.title])) as Record<
+    PublicationId,
+    string
+  >),
+  ...(Object.fromEntries(services.map((service) => [service.slug, service.heading])) as Record<
+    ServiceId,
+    string
+  >),
   'aviso-legal': 'Aviso legal',
   privacidad: 'Privacidad',
 } as const satisfies Record<Exclude<PageId, 'home'>, string>
@@ -76,7 +97,7 @@ export function pageJsonLd(page: PageId) {
 
   if (page !== 'home') {
     const crumbId = `${meta.canonical}#ruta`
-    const service = services.find(item => item.slug === page)
+    const service = services.find((item) => item.slug === page)
     if (service) {
       const id = meta.canonical + '#servicio'
       webpage.mainEntity = { '@id': id }
@@ -87,6 +108,19 @@ export function pageJsonLd(page: PageId) {
         description: service.summary,
         url: meta.canonical,
         provider: { '@id': organizationId },
+      })
+    } else if (page !== 'privacidad' && page !== 'aviso-legal') {
+      const id = meta.canonical + '#articulo'
+      webpage.mainEntity = { '@id': id }
+      graph.push({
+        '@type': 'Article',
+        '@id': id,
+        headline: pageHeading[page],
+        url: meta.canonical,
+        description: meta.description,
+        inLanguage: 'es',
+        author: { '@id': organizationId },
+        publisher: { '@id': organizationId },
       })
     } else {
       webpage.dateModified = owner.updated
@@ -142,5 +176,7 @@ export function pageFromPath(pathname: string): PageId {
   const path = pathname.replace(/\/+$/, '') || '/'
   if (path === '/aviso-legal') return 'aviso-legal'
   if (path === '/privacidad') return 'privacidad'
-  return services.find(item => path === '/servicios/' + item.slug)?.slug ?? 'home'
+  const publication = publications.find((p) => route(p.slug) === path)
+  if (publication) return publication.slug
+  return services.find((item) => path === '/servicios/' + item.slug)?.slug ?? 'home'
 }

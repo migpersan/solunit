@@ -108,7 +108,9 @@ try {
   const { owner } = await vite.ssrLoadModule('/src/data/legal.ts')
   const { hero, services } = await vite.ssrLoadModule('/src/data/content.ts')
 
+  const { publications, route } = await vite.ssrLoadModule('/src/data/editorial.ts')
   const outputs = [
+    ...publications.map(({slug})=>({ id:slug, file:path.join(path.dirname(indexFile),route(slug),'index.html') })),
     { id: 'home', file: indexFile },
     ...services.map(({ slug }) => ({
       id: slug,
@@ -222,6 +224,11 @@ try {
           throw new Error('Falta el enlace al servicio ' + service.slug)
         }
       }
+    } else if (publications.some(p=>p.slug===output.id)) {
+      if (!node('Article') || !appHtml.includes('<h1>'+pageHeading[output.id]+'</h1>') ||
+          !appHtml.includes('href="/servicios/') || appHtml.includes(owner.idDocument)) {
+        throw new Error('Publicación incompleta: '+output.id)
+      }
     } else if (services.some(item => item.slug === output.id)) {
       if (!appHtml.includes(`<h1 id="service-title">${pageHeading[output.id]}</h1>`) ||
           node('Service')?.url !== meta.canonical || !node('BreadcrumbList') ||
@@ -284,7 +291,9 @@ try {
   }
 
   const sitemapFile = path.join(path.dirname(indexFile), 'sitemap.xml')
-  const sitemap = await readFile(sitemapFile, 'utf8')
+  const sitemap = (await readFile(sitemapFile, 'utf8')).replace('</urlset>',
+    publications.map(p=>'  <url><loc>'+pageMeta[p.slug].canonical+'</loc></url>').join('\n')+'\n</urlset>')
+  await writeFile(sitemapFile,sitemap)
   for (const { id } of outputs) {
     if (!sitemap.includes(`<loc>${pageMeta[id].canonical}</loc>`)) {
       throw new Error('Falta en el sitemap: ' + id)

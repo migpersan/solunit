@@ -17,7 +17,7 @@ function prerenderLanding(): Plugin {
     configurePreviewServer(server) {
       server.middlewares.use((req, _res, next) => {
         const url = new URL(req.url ?? '/', 'http://localhost')
-        if (/^\/(?:servicios\/[a-z-]+|aviso-legal|privacidad)$/.test(url.pathname)) {
+        if (/^\/(?:(?:servicios|proyectos|conocimiento)\/[a-z-]+|aviso-legal|privacidad)$/.test(url.pathname)) {
           req.url = url.pathname + '/index.html' + url.search
         }
         next()

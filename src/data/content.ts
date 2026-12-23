@@ -135,40 +135,16 @@ export function serviceDomId(index: number) {
   return `servicio-${index + 1}`
 }
 
-export const reasons = [
-  {
-    title: 'Solidez',
-    description:
-      'Procesos claros, documentación, seguridad y compromiso de mantenimiento.',
-  },
-  {
-    title: 'Ingeniería de verdad',
-    description:
-      'Arquitectura y calidad pensadas para aguantar el uso real, no demos de escaparate.',
-  },
-  {
-    title: 'Innovación aplicada',
-    description:
-      'IA y automatización cuando mejoran el resultado; nunca como adorno.',
-  },
-  {
-    title: 'Hecha para crecer',
-    description:
-      'Empezamos donde estás hoy y diseñamos para lo que vendrá mañana.',
-  },
-] as const
-
-/** Placeholders — sustituir mañana con casos reales y métricas verificables */
 export const featuredProjects = [
   {
-    name: 'Escañómetro',
+    name: 'Escañómetro', slug: 'escanometro',
     image: '/proyectos/escanometro.png',
     href: 'https://xn--escaometro-w9a.com/',
     description: '¿Cómo cambia la mayoría si un partido gana un escaño en una provincia? El simulador aplica la fórmula D’Hondt por circunscripción y muestra el reparto en el hemiciclo. Puedes combinar partidos y comprobar si alcanzan los 176 escaños.',
     action: 'Simular un reparto de escaños',
   },
   {
-    name: 'MiniSoldiers',
+    name: 'MiniSoldiers', slug: 'minisoldiers',
     image: '/proyectos/minisoldiers.png',
     href: 'https://minisoldiers.es/',
     description: 'Las decisiones se toman antes del combate. El jugador recluta, equipa y da órdenes a su tropa. Después, los soldados luchan por su cuenta. Una interfaz en React se comunica con una API en Drupal para gestionar el ejército de cada jugador.',
@@ -206,29 +182,6 @@ export const projects = [
     result: 'Canal digital profesional y evolucionable.',
   },
 ] as const
-
-export const technologies = {
-  intro:
-    'Seleccionamos las tecnologías según las necesidades del producto y del equipo que va a mantenerlo.',
-  groups: [
-    {
-      title: 'Web',
-      items: ['React', 'TypeScript', 'Vite', 'Next.js'],
-    },
-    {
-      title: 'Apps',
-      items: ['Capacitor', 'Android', 'PWA'],
-    },
-    {
-      title: 'Backend y APIs',
-      items: ['Node.js', 'Drupal', 'REST', 'Integraciones'],
-    },
-    {
-      title: 'Datos e IA aplicada',
-      items: ['Automatización', 'Modelos de IA', 'Flujos de negocio'],
-    },
-  ],
-} as const
 
 export const method = [
   {
@@ -347,8 +300,6 @@ export const contact = {
 export const nav = [
   { label: 'Servicios', href: '#servicios' },
   { label: 'Proyectos', href: '#proyectos' },
-  { label: 'Método', href: '#metodo' },
-  { label: 'Especialidades', href: '#tecnologias' },
-  { label: 'Ejemplo', href: '#laboratorio' },
-  { label: 'Contacto', href: '#contacto' },
+  { label: 'Empresa', href: '#por-que' },
+  { label: 'Conocimiento', href: '#conocimiento' },
 ] as const

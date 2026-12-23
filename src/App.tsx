@@ -1,3 +1,6 @@
+import './studio.css'
+import { Knowledge, Publication, ServiceDemo, Related } from './Editorial'
+import { route, type PublicationId } from './data/editorial'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { FormEvent, MouseEvent, ReactNode } from 'react'
 import {
@@ -5,10 +8,8 @@ import {
   contact,
   hero,
   lab,
-  reasons,
   projects,
   featuredProjects,
-  technologies,
   method,
   nav,
   serviceDomId,
@@ -97,11 +98,7 @@ function useHashOnLoad() {
       const active = document.activeElement
       // Solo corregimos el foco si sigue en la región o en el documento.
       // No se lo quitamos a quien ya pasó a un control.
-      if (
-        active === document.body ||
-        active === document.documentElement ||
-        active === target
-      ) {
+      if (active === document.body || active === document.documentElement || active === target) {
         focusTarget.focus({ preventScroll: true })
       }
       if (allowScroll && window.scrollY === 0) {
@@ -261,7 +258,7 @@ function Header({ home }: { home: boolean }) {
     }
 
     const onResize = () => {
-      // Desde 720px el botón del menú ya no está: las secciones
+      // Desde 1100px el botón del menú ya no está: las secciones
       // están en la cabecera. Si se queda abierto, la página sigue inerte.
       if (window.matchMedia('(min-width: 1100px)').matches) setOpen(false)
     }
@@ -304,7 +301,37 @@ function Header({ home }: { home: boolean }) {
         </a>
 
         <nav className="nav-links" aria-label="Principal">
-          {nav.map((item) => (
+          <details
+            className="service-menu"
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') {
+                e.currentTarget.open = false
+                e.currentTarget.querySelector('summary')?.focus()
+              }
+            }}
+          >
+            <summary>Servicios</summary>
+            <div>
+              <a
+                href="/#servicios"
+                onClick={(e) => {
+                  const panel = e.currentTarget.closest('details')
+                  if (panel) panel.open = false
+                }}
+              >
+                Todos los servicios
+              </a>
+              {services.map((s) => (
+                <a key={s.slug} href={'/servicios/' + s.slug}>
+                  {s.title}
+                </a>
+              ))}
+            </div>
+          </details>
+          {nav.slice(1).map((item) => (
             <a
               key={item.href}
               href={sectionHref(item.href)}
@@ -362,11 +389,7 @@ function Header({ home }: { home: boolean }) {
       {/* Navegación, no diálogo. La marca y «Hablemos» quedan fuera del
           panel y siguen activos: un diálogo modal los ocultaría al lector
           de pantalla aunque el toque sí funcionara. */}
-      <nav
-        id="mobile-nav"
-        className={`mobile-nav${open ? ' is-open' : ''}`}
-        aria-label="Menú"
-      >
+      <nav id="mobile-nav" className={`mobile-nav${open ? ' is-open' : ''}`} aria-label="Menú">
         <div className="site-shell">
           {nav.map((item) => (
             <a
@@ -401,7 +424,8 @@ function Hero() {
             <span className="tagline">{brand.tagline}</span>
           </p>
           <h1 id="hero-title" tabIndex={-1}>
-            {hero.title.slice(0, -hero.accent.length)}<span>{hero.accent}</span>
+            {hero.title.slice(0, -hero.accent.length)}
+            <span>{hero.accent}</span>
           </h1>
           <p className="landing-support">{hero.support}</p>
           <div className="landing-hero-actions">
@@ -422,7 +446,19 @@ function Hero() {
           </div>
         </div>
 
-        <img className="landing-hero-visual" src="/fachada.svg" alt="" width={840} height={900} fetchPriority="high" />
+        <div className="landing-hero-visual" aria-hidden="true">
+          <div className="tower">
+            {Array.from({ length: 28 }, (_, i) => (
+              <i
+                key={i}
+                style={{
+                  transform:
+                    'translateZ(' + (i - 14) * 1.6 + 'em) rotateZ(' + (i * 2.7 - 38) + 'deg)',
+                }}
+              />
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   )
@@ -434,8 +470,10 @@ function Services() {
       <div className="landing-site-shell">
         <div className="landing-section-heading">
           <p className="landing-eyebrow">Servicios</p>
-          <h2 tabIndex={-1} id="services-title">Desarrollo de software y aplicaciones para empresas</h2>
-
+          <span id="tecnologias" />
+          <h2 tabIndex={-1} id="services-title">
+            Desarrollo de software y aplicaciones para empresas
+          </h2>
         </div>
 
         <div className="landing-services-list">
@@ -454,50 +492,68 @@ function Services() {
 }
 
 function ServicePage({ page }: { page: ServiceId }) {
-  const service = services.find(item => item.slug === page)!
-  const related = services.find(item => item.slug === service.related)!
+  const service = services.find((item) => item.slug === page)!
+  const index = services.indexOf(service)
+  const related = services.find((item) => item.slug === service.related)!
   return (
-    <article className="legal-page site-shell service-page" aria-labelledby="service-title">
-      <div className="legal-wrap">
+    <article
+      className={`story site-shell service-page service-${index}`}
+      aria-labelledby="service-title"
+    >
+      <div>
         <Crumb page={page} />
+        <p className="eyebrow">Servicio 0{index + 1} / 05</p>
         <h1 id="service-title">{service.heading}</h1>
-        <p className="legal-lead">{service.summary}</p>
-        {service.sections.map(section => (
-          <section className="legal-section" key={section.heading}>
-            <h2>{section.heading}</h2>
-            <p>{section.text}</p>
-          </section>
-        ))}
+        <p className="deck">{service.summary}</p>
+        <a className="btn btn-primary" href={'/?servicio=' + service.slug + '#contacto'}>
+          Solicitar presupuesto ↗
+        </a>
+        <div className="story-body">
+          <div>
+            {service.sections.map((section) => (
+              <section className="legal-section" key={section.heading}>
+                <h2>{section.heading}</h2>
+                <p>{section.text}</p>
+              </section>
+            ))}
+          </div>
+          <aside>
+            <ServiceDemo index={index} />
+            <Related index={index} />
+          </aside>
+        </div>
         <nav className="service-links" aria-label="Más información">
           <a href={`/servicios/${related.slug}`}>{related.title}</a>
           <a href="/#servicios">Todos los servicios</a>
-          <a href="/#contacto">Hablemos de tu proyecto</a>
+          <a href={'/?servicio=' + service.slug + '#contacto'}>Consultar este servicio →</a>
         </nav>
       </div>
     </article>
   )
 }
 
-function Why() {
+function About() {
   return (
-    <section className="landing-section" id="por-que" aria-labelledby="why-title">
-      <div className="landing-site-shell">
-        <div className="landing-section-heading">
-          <p className="landing-eyebrow">Por qué Solunit</p>
-          <h2 tabIndex={-1} id="why-title">Ingeniería, calidad y visión de crecimiento</h2>
-          <p>
-            Construimos con la seriedad de una empresa de software y la cercanía de
-            un equipo que entiende tu negocio.
-          </p>
+    <section className="landing-section" id="por-que" aria-labelledby="about-title">
+      <div className="landing-site-shell split-copy">
+        <div>
+          <p className="landing-eyebrow">Empresa</p>
+          <h2 id="about-title" tabIndex={-1}>
+            Sobre Solunit
+          </h2>
         </div>
-
-        <div className="reasons-grid">
-          {reasons.map((reason) => (
-            <article className="reason" key={reason.title}>
-              <h3>{reason.title}</h3>
-              <p>{reason.description}</p>
-            </article>
-          ))}
+        <div>
+          <p>
+            Detrás de Solunit está {owner.name}. Desarrollo aplicaciones web y móviles, conecto
+            sistemas y mantengo software que ya está en uso.
+          </p>
+          <p>
+            En Escañómetro, el reto fue convertir un reparto electoral en algo que cualquiera
+            pudiera explorar. En MiniSoldiers, mantener el progreso de cada jugador entre partidas.
+            En un proyecto de empresa, el punto de partida es entender cómo trabaja la persona que
+            va a usarlo.
+          </p>
+          <a href="#metodo">Cómo trabajo ↓</a>
         </div>
       </div>
     </section>
@@ -510,15 +566,32 @@ function Projects() {
       <div className="landing-site-shell">
         <div className="landing-section-heading">
           <p className="landing-eyebrow">Proyectos</p>
-          <h2 tabIndex={-1} id="projects-title">Software en uso</h2>
+          <h2 tabIndex={-1} id="projects-title">
+            Software en uso
+          </h2>
         </div>
 
         <div className="featured-projects">
-          {featuredProjects.map(project => (
+          {featuredProjects.map((project) => (
             <article key={project.name}>
-              <img src={project.image} width={1200} height={630} loading="lazy" alt="" />
+              <a
+                className="case-cover"
+                href={route(project.slug)}
+                aria-label={'Ver proyecto ' + project.name}
+              >
+                <img
+                  src={'/proyectos/' + project.slug + '.jpg'}
+                  width={1360}
+                  height={850}
+                  loading="lazy"
+                  alt=""
+                />
+              </a>
               <h3>{project.name}</h3>
               <p>{project.description}</p>
+              <a className="case-read" href={route(project.slug)}>
+                Explorar {project.name} →
+              </a>
               <a href={project.href}>
                 {project.action} <span aria-hidden="true">↗</span>
               </a>
@@ -526,6 +599,9 @@ function Projects() {
           ))}
         </div>
 
+        <a className="lab-jump" href="#laboratorio">
+          Probar los ejemplos de gestión empresarial ↓
+        </a>
         <details className="more-projects">
           <summary>Otros proyectos</summary>
           <div className="projects-grid">
@@ -562,45 +638,29 @@ function Method() {
       <div className="landing-site-shell">
         <div className="landing-section-heading">
           <p className="landing-eyebrow">Método</p>
-          <h2 tabIndex={-1} id="method-title">Nuestra forma de trabajar</h2>
+          <h2 tabIndex={-1} id="method-title">
+            Nuestra forma de trabajar
+          </h2>
           <p>
-            Un proceso claro de extremo a extremo: de entender el problema a
-            evolucionar la solución.
+            Un proceso claro de extremo a extremo: de entender el problema a evolucionar la
+            solución.
           </p>
         </div>
 
         <div className="landing-method-list">
           {method.map((item) => (
-            <details className="landing-method-item" key={item.step} name="method" open={item.step === '01'}>
-              <summary><span>{item.step}</span>{item.title}</summary>
+            <details
+              className="landing-method-item"
+              key={item.step}
+              name="method"
+              open={item.step === '01'}
+            >
+              <summary>
+                <span>{item.step}</span>
+                {item.title}
+              </summary>
               <p>{item.description}</p>
             </details>
-          ))}
-        </div>
-      </div>
-    </section>
-  )
-}
-
-function Technologies() {
-  return (
-    <section className="landing-section" id="tecnologias" aria-labelledby="tech-title">
-      <div className="landing-site-shell">
-        <div className="landing-section-heading">
-          <p className="landing-eyebrow">Tecnologías</p>
-          <h2 tabIndex={-1} id="tech-title">Especialidades</h2>
-        </div>
-        <p className="tech-intro">{technologies.intro}</p>
-        <div className="tech-groups">
-          {technologies.groups.map((group) => (
-            <div className="tech-group" key={group.title}>
-              <h3>{group.title}</h3>
-              <ul>
-                {group.items.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </div>
           ))}
         </div>
       </div>
@@ -618,15 +678,7 @@ type SectionProps = {
   children: ReactNode
 }
 
-function Section({
-  id,
-  titleId,
-  eyebrow,
-  title,
-  intro,
-  layout = 'split',
-  children,
-}: SectionProps) {
+function Section({ id, titleId, eyebrow, title, intro, layout = 'split', children }: SectionProps) {
   return (
     <section
       className={`section section-${layout}`}
@@ -635,16 +687,14 @@ function Section({
       tabIndex={-1}
     >
       <div className="site-shell section-grid">
-          <div className="section-heading">
+        <div className="section-heading">
           <p className="eyebrow">{eyebrow}</p>
           <h2 id={titleId} tabIndex={-1}>
             {title}
           </h2>
           {intro ? <p className="intro">{intro}</p> : null}
         </div>
-        <div className="section-body">
-          {children}
-        </div>
+        <div className="section-body">{children}</div>
       </div>
     </section>
   )
@@ -838,7 +888,10 @@ type ContactErrors = Partial<Record<ContactField, string>>
 const mailtoLimit = 1800
 
 function singleLine(value: string) {
-  return value.replace(/[\r\n\t]+/g, ' ').replace(/ {2,}/g, ' ').trim()
+  return value
+    .replace(/[\r\n\t]+/g, ' ')
+    .replace(/ {2,}/g, ' ')
+    .trim()
 }
 
 function isEmailAddress(value: string) {
@@ -848,6 +901,7 @@ function isEmailAddress(value: string) {
 function readContactForm(form: HTMLFormElement) {
   const data = new FormData(form)
   return {
+    topic: singleLine(String(data.get('topic') || '')),
     name: singleLine(String(data.get('name') || '')),
     company: singleLine(String(data.get('company') || '')),
     email: singleLine(String(data.get('email') || '')),
@@ -865,7 +919,7 @@ function contactErrors(fields: ReturnType<typeof readContactForm>): ContactError
 }
 
 function contactBody(fields: ReturnType<typeof readContactForm>) {
-  return `Nombre: ${fields.name}\nEmpresa: ${fields.company}\nEmail: ${fields.email}\n\n${fields.message}`
+  return `Servicio: ${fields.topic || 'Por definir'}\nNombre: ${fields.name}\nEmpresa: ${fields.company}\nEmail: ${fields.email}\n\n${fields.message}`
 }
 
 function mailtoHref(fields: ReturnType<typeof readContactForm>) {
@@ -977,6 +1031,24 @@ function revealInvalidField(input: HTMLInputElement | HTMLTextAreaElement) {
 }
 
 function Contact() {
+  const topicRef = useRef<HTMLSelectElement>(null)
+  useEffect(() => {
+    const slug = new URLSearchParams(location.search).get('servicio')
+    const selected = services.find((s) => s.slug === slug)
+    if (topicRef.current && selected) topicRef.current.value = selected.title
+  }, [])
+  const [direct, setDirect] = useState(false)
+  const [delivery, setDelivery] = useState<'idle' | 'pending' | 'accepted' | 'failed'>('idle')
+  useEffect(() => {
+    const controller = new AbortController()
+    fetch('/api/contact', { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.enabled === true) setDirect(true)
+      })
+      .catch(() => {})
+    return () => controller.abort()
+  }, [])
   const [errors, setErrors] = useState<ContactErrors>({})
   const [submitted, setSubmitted] = useState(false)
   const [sent, setSent] = useState(false)
@@ -1007,11 +1079,11 @@ function Contact() {
     window.scrollTo({ top: Math.max(0, top), behavior: 'instant' })
   }, [sent])
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const fields = readContactForm(event.currentTarget)
     const next = contactErrors(fields)
-    if (Object.keys(next).length === 0 && mailtoHref(fields).length > mailtoLimit) {
+    if (!direct && Object.keys(next).length === 0 && mailtoHref(fields).length > mailtoLimit) {
       next.message = contact.formErrors.messageLong
     }
 
@@ -1027,6 +1099,25 @@ function Contact() {
       return
     }
 
+    if (direct) {
+      if (delivery === 'pending' || delivery === 'accepted') return
+      const website = new FormData(event.currentTarget).get('website')
+      setDelivery('pending')
+      try {
+        const response = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...fields, website }),
+          signal: AbortSignal.timeout(12000),
+        })
+        if (!response.ok || !(await response.json()).accepted) throw new Error('Delivery')
+        setDelivery('accepted')
+      } catch {
+        setDelivery('failed')
+        setDirect(false)
+      }
+      return
+    }
     setDraft(fields)
     setCopyState('idle')
     setSent(true)
@@ -1046,6 +1137,7 @@ function Contact() {
   }
 
   function onInput(event: FormEvent<HTMLFormElement>) {
+    if (delivery === 'accepted') setDelivery('idle')
     if (sent) {
       setSent(false)
       setDraft(null)
@@ -1054,7 +1146,7 @@ function Contact() {
     if (!submitted) return
     const fields = readContactForm(event.currentTarget)
     const next = contactErrors(fields)
-    if (Object.keys(next).length === 0 && mailtoHref(fields).length > mailtoLimit) {
+    if (!direct && Object.keys(next).length === 0 && mailtoHref(fields).length > mailtoLimit) {
       next.message = contact.formErrors.messageLong
     }
     setErrors(next)
@@ -1068,7 +1160,7 @@ function Contact() {
       tabIndex={-1}
     >
       <div className="site-shell">
-          <div className="contact-panel">
+        <div className="contact-panel">
           <div className="contact-copy">
             <p className="eyebrow">Contacto</p>
             <h2 id="contact-title" tabIndex={-1}>
@@ -1086,6 +1178,7 @@ function Contact() {
             noValidate
             aria-labelledby="contact-title"
             onSubmit={onSubmit}
+            inert={delivery === 'pending'}
             onInput={onInput}
           >
             <div className="field-row">
@@ -1108,12 +1201,7 @@ function Contact() {
               </div>
               <div className="field">
                 <label htmlFor="company">Empresa (opcional)</label>
-                <input
-                  id="company"
-                  name="company"
-                  autoComplete="organization"
-                  maxLength={160}
-                />
+                <input id="company" name="company" autoComplete="organization" maxLength={160} />
               </div>
             </div>
             <div className="field">
@@ -1139,6 +1227,13 @@ function Contact() {
               ) : null}
             </div>
             <div className="field">
+              <label htmlFor="topic">Servicio</label>
+              <select id="topic" name="topic" ref={topicRef}>
+                <option value="">Por definir</option>
+                {services.map((s) => (
+                  <option key={s.slug}>{s.title}</option>
+                ))}
+              </select>
               <label htmlFor="message">Qué necesitas</label>
               <p className="field-hint" id="message-hint">
                 {contact.formMessageHint}
@@ -1161,16 +1256,37 @@ function Contact() {
             <button
               className="btn btn-primary"
               type="submit"
+              disabled={delivery === 'accepted' || delivery === 'pending'}
               aria-describedby="contact-form-hint contact-form-privacy"
             >
-              {contact.formSubmit}
+              {delivery === 'pending'
+                ? 'Enviando…'
+                : delivery === 'accepted'
+                  ? 'Enviado'
+                  : direct
+                    ? 'Enviar consulta'
+                    : contact.formSubmit}
             </button>
             <p className="form-note" id="contact-form-hint">
-              {contact.formHint}
+              {direct ? 'Envío directo a Solunit a través de Resend.' : contact.formHint}
+            </p>
+            <input
+              hidden
+              tabIndex={-1}
+              autoComplete="off"
+              name="website"
+              aria-label="Dejar vacío"
+            />
+            <p role="status" className="form-note">
+              {delivery === 'accepted'
+                ? 'Consulta enviada. Te responderemos por correo.'
+                : delivery === 'failed'
+                  ? 'No hemos podido confirmar el envío. Conservamos el texto en esta página para que puedas enviarlo desde tu correo.'
+                  : ''}
             </p>
             <p className="form-note" id="contact-form-privacy">
-              Responsable: {owner.name}. El mensaje sirve para responderte y no se guarda en esta
-              web. <a href="/privacidad">Política de privacidad</a>.
+              Responsable: {owner.name}. Usamos tu mensaje para responderte.{' '}
+              <a href="/privacidad">Política de privacidad</a>.
             </p>
             {sent ? (
               <div className="form-followup" id="contact-form-status">
@@ -1285,18 +1401,22 @@ export default function App({ page = 'home' }: { page?: PageId }) {
             <div className="landing">
               <Hero />
               <Services />
-              <Why />
               <Projects />
-              <Method />
-              <Technologies />
             </div>
             <Lab />
+            <div className="landing">
+              <About />
+              <Method />
+              <Knowledge />
+            </div>
             <Contact />
           </>
         ) : page === 'aviso-legal' || page === 'privacidad' ? (
           <LegalPage page={page} />
+        ) : services.some((s) => s.slug === page) ? (
+          <ServicePage page={page as ServiceId} />
         ) : (
-          <ServicePage page={page} />
+          <Publication page={page as PublicationId} />
         )}
       </main>
       <Footer page={page} />

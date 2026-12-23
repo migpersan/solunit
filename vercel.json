@@ -23,14 +23,34 @@
     },
     {
       "source": "/",
-      "has": [{ "type": "host", "value": "www.solunit.es" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "www.solunit.es"
+        }
+      ],
       "destination": "https://solunit.es/",
       "permanent": true
     },
     {
       "source": "/:path*",
-      "has": [{ "type": "host", "value": "www.solunit.es" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "www.solunit.es"
+        }
+      ],
       "destination": "https://solunit.es/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/proyectos/:slug/index.html",
+      "destination": "/proyectos/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/conocimiento/:slug/index.html",
+      "destination": "/conocimiento/:slug",
       "permanent": true
     }
   ],

@@ -119,7 +119,7 @@ function AvisoLegal() {
           juzgados del domicilio del titular.
         </p>
         <p>
-          El tratamiento de los datos personales está en la <a href="/privacidad">privacidad</a>.
+          Consulta la <a href="/privacidad">política de privacidad</a> para conocer cómo se gestionan las consultas del formulario.
         </p>
       </section>
 
@@ -160,11 +160,14 @@ function Privacidad() {
       <section className="legal-section" aria-labelledby="priv-envio">
         <h2 id="priv-envio">Cómo viaja el mensaje</h2>
         <p>
-          El formulario no envía los datos a un servidor de {owner.sign}. Al pulsar «Abrir en el
-          correo», el navegador abre tu aplicación de correo con el texto ya escrito. El envío lo
-          haces tú desde esa aplicación. Si no tienes un correo configurado, el mensaje no sale y
-          en esta web no queda copia. «Copiar mensaje» deja ese mismo texto en el portapapeles de
-          tu dispositivo, no en esta web.
+          Si el botón indica «Abrir en el correo», tu navegador prepara un borrador en tu
+          aplicación de correo. Tú decides si enviarlo. Si indica «Enviar consulta», los campos
+          del formulario, incluido el servicio elegido, se transmiten al servidor de Solunit en
+          Vercel y a Resend para entregar el mensaje a <Mail />. En este segundo caso se limita
+          la frecuencia de envío con un identificador temporal derivado de la IP. Puedes consultar
+          la <a href="https://resend.com/legal/privacy-policy">política de privacidad de Resend</a>.
+          El sitio no conserva una base de datos de consultas. La opción de copiar utiliza el
+          portapapeles de tu dispositivo.
         </p>
       </section>
 
