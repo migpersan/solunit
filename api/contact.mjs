@@ -61,7 +61,7 @@ export default async function contact(req, res) {
       },
       body: JSON.stringify({
         from,
-        to: ['info@kedai.es'],
+        to: ['info@solunit.es'],
         reply_to: email,
         subject: 'Nueva consulta desde Solunit',
         text,

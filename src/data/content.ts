@@ -280,7 +280,7 @@ export const contact = {
   title: 'Hablemos de tu proyecto',
   support:
     'Cuéntanos el problema y quién lo vive. Respondemos por correo, sin compromiso.',
-  email: 'info@kedai.es',
+  email: 'info@solunit.es',
   formSubmit: 'Abrir en el correo',
   formHint: 'El mensaje no sale de esta página: lo envías tú desde tu correo.',
   formMessageHint: 'El problema, quién lo vive y qué tendría que quedar resuelto.',
